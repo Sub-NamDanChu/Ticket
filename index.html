@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>티켓팅..?</title>
+  <title>이크! 티켓팅을 까먹었어요</title>
   <link rel="stylesheet" href="style.css" />
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 </head>
@@ -11,13 +11,22 @@
   <!-- 1. 메인 화면 -->
   <div id="main-screen" class="screen active">
     <div class="title-area">
-      <h1>티켓팅:<br><span>소제목(뭐로하징)</span></h1>
-      <p>집으로 가서 티켓팅을 하시면 됩니다.</p>
+      <div class="sub-tag">POINT &amp; CLICK + MEMORY WAR</div>
+      <h1>이크! <span>티켓팅을 까먹었어요</span></h1>
+      <p>휴대폰 문자로 온 개인인증번호를 외우고 거리 방해물을 지나 PC방 자리로 달려가세요.</p>
+
+      <div class="difficulty-selector">
+        <span>난이도 선택:</span>
+        <button type="button" class="diff-btn" data-diff="low">하 (150석)</button>
+        <button type="button" class="diff-btn active" data-diff="mid">중 (100석)</button>
+        <button type="button" class="diff-btn" data-diff="high">상 (75석)</button>
+      </div>
     </div>
+
     <div class="main-menu">
       <button id="btn-start" class="menu-btn">게임 시작</button>
       <button id="btn-help" class="menu-btn">게임 설명</button>
-      <button id="btn-settings" class="menu-btn">게임 설정</button>
+      <button id="btn-settings" class="menu-btn">시간 설정</button>
     </div>
   </div>
 
@@ -26,9 +35,11 @@
     <div class="modal-box">
       <h2>게임 설명</h2>
       <ul>
-        <li><strong>1단계 (신호등 앞 암기):</strong> 신호등 앞에서 스마트폰 문자로 온 8자리 임시비밀번호를 외웁니다.</li>
-        <li><strong>2단계 (랜덤 방해 &amp; 실내 질주):</strong> 랜덤 돌발 방해가 발생한 뒤 신호등이 파란불로 바뀌면, 횡단보도를 건너 현관문 → 왼쪽 방문을 지나 PC 앞에 앉으세요.</li>
-        <li><strong>3단계 (실전 티켓팅):</strong> 동·서·남·북 중 랜덤으로 열리는 무대(STAGE)와 가까운 고득점 좌석을 고르고 임시비밀번호를 입력하세요.</li>
+        <li><strong>0~12초 (거리 질주 &amp; 문자 암기):</strong> 상가 거리를 달리며 휴대폰 문자로 온 개인인증번호를 외웁니다.</li>
+        <li><strong>랜덤 기억 방해:</strong> 차 사고, 외계인 출현, 싸움 중 하나가 랜덤으로 등장해 집중을 흔듭니다.</li>
+        <li><strong>12~15초 (PC방 입장 &amp; 착석):</strong> PC방 문을 열고 들어가 빈 PC 자리 의자에 앉습니다.</li>
+        <li><strong>15~29초 (좌석 선점 &amp; 인증):</strong> 앞줄 VIP석부터 빠르게 매진됩니다. 좌석 선택 후 인증번호를 입력하세요.</li>
+        <li><strong>30초 이후:</strong> 타임 리미트 아웃! 티켓팅은 전쟁입니다.</li>
       </ul>
       <button class="close-btn" data-close="help-modal">닫기</button>
     </div>
@@ -37,73 +48,78 @@
   <!-- 설정 모달 -->
   <div id="settings-modal" class="modal-overlay">
     <div class="modal-box">
-      <h2>게임 설정</h2>
+      <h2>구간 시간 설정</h2>
       <div class="setting-row">
-        <label for="set-mem-time">암기 시간 (초)</label>
-        <input id="set-mem-time" type="number" value="12" min="4" max="30" />
+        <label for="set-mem-time">거리 질주·암기 시간 (초)</label>
+        <input id="set-mem-time" type="number" value="12" min="6" max="25" />
       </div>
       <div class="setting-row">
         <label for="set-ticket-time">티켓팅 제한 시간 (초)</label>
-        <input id="set-ticket-time" type="number" value="10" min="5" max="30" />
+        <input id="set-ticket-time" type="number" value="14" min="5" max="25" />
       </div>
       <button class="close-btn" data-close="settings-modal">저장 및 닫기</button>
     </div>
   </div>
 
-  <!-- 2. 1단계: 신호등 앞 스마트폰 임시비밀번호 암기 화면 (시간/스킵 제거) -->
+  <!-- 2. 1단계: 실제 거리 달리기 + 휴대폰 문자 확인 -->
   <div id="memorize-screen" class="screen">
-    <div id="street-canvas-wrap"></div>
+    <div id="run-canvas-wrap"></div>
 
-    <!-- 손에 쥔 스마트폰 프레임 -->
-    <div id="hand-phone" class="smartphone-frame">
-      <div class="phone-notch"></div>
-      <div class="phone-status-bar">
-        <span>20:59</span>
-        <span id="phone-battery-text">5G 🔋 48%</span>
-      </div>
-      <div class="sms-header">
-        <span class="sms-sender">[티켓링크 본인인증]</span>
-        <span class="sms-time">방금 전</span>
-      </div>
-      <div class="sms-bubble">
-        <p>[Web발신] 예매 접속용 임시비밀번호입니다. 타인 노출에 주의하세요.</p>
-        <div id="pw-display" class="pw-code">--------</div>
-      </div>
-      <div id="phone-dead-overlay" class="phone-dead-overlay">
-        <div class="dead-battery-icon">🪫</div>
-        <span>배터리가 방전되어 전원이 꺼졌습니다</span>
+    <div class="hud-top">
+      <span class="phase-badge">거리 질주 &amp; 문자 인증번호 암기</span>
+      <span class="timer-badge"><strong id="mem-timer">12.0</strong>s</span>
+    </div>
+
+    <div class="phone-mockup">
+      <div class="phone-speaker"></div>
+      <div class="phone-screen">
+        <div class="phone-top-bar">
+          <span>문자메시지</span>
+          <span id="diff-label-badge" class="diff-pill">난이도: 중</span>
+        </div>
+        <div class="msg-sender">발신: [티켓전쟁 인증센터]</div>
+        <div class="msg-bubble">
+          <p id="pw-rule-desc" class="pw-rule">알파벳 - 숫자 - 알파벳 조합 6자리 (대·소문자 구분 없음)</p>
+          <div class="msg-label">개인인증번호</div>
+          <div id="pw-display" class="pw-display">------</div>
+        </div>
       </div>
     </div>
   </div>
 
-  <!-- 3. 2단계: 랜덤 방해 요소 & 집(현관 -> 좌측 방문 -> PC) 질주 화면 -->
+  <!-- 3. 2단계: PC방 문 열고 들어가 PC 앞에 앉는 컷신 -->
   <div id="distract-screen" class="screen">
-    <div id="distract-canvas-wrap"></div>
-    <div id="snatch-alert" class="distract-text">🚨 돌발 상황!</div>
-    <div id="run-subtitle" class="run-subtitle">신호등 대기 중...</div>
+    <div id="pcbang-canvas-wrap"></div>
+    <div class="hud-top">
+      <span class="phase-badge">PC방 입장 &amp; PC 자리 착석</span>
+      <span class="timer-badge"><strong id="pcbang-timer">3.5</strong>s</span>
+    </div>
+    <div id="pcbang-caption" class="cutscene-caption">🚪 PC방 문을 열고 안으로 들어가는 중...</div>
   </div>
 
-  <!-- 4. 3단계: PC 모니터 실전 티켓팅 화면 -->
+  <!-- 4. 3단계: 좌석 선택 및 인증번호 입력 -->
   <div id="ticketing-screen" class="screen">
     <div class="pc-monitor">
       <div class="browser-bar">
         <div class="window-dots"><span></span><span></span><span></span></div>
-        <div class="url-box">https://ticket.example.com/booking/seat-select</div>
-        <div class="ticket-timer">남은 시간: <span id="ticket-timer">10.0</span>초</div>
+        <div class="url-box">https://idol-ticket.example.com/1f/seat-map</div>
+        <div class="ticket-timer">남은 시간: <span id="ticket-timer">14.0</span>초</div>
       </div>
+
       <div class="ticketing-body">
         <div class="seat-area-wrap">
           <div class="seat-header">
-            <span>무대 방향: <strong id="stage-dir-text">북쪽 (N)</strong> | 잔여 좌석: <strong id="remain-count">100</strong>/100</span>
+            <span>구역: <strong>1F (A·B·C)</strong> | 잔여 좌석: <strong id="remain-count">100</strong>/<strong id="total-count">100</strong></span>
             <div class="legend">
-              <span><i class="dot dot-vip"></i>앞쪽(고득점)</span>
-              <span><i class="dot dot-r"></i>중간</span>
-              <span><i class="dot dot-s"></i>바깥쪽</span>
+              <span><i class="dot dot-vip"></i>VIP 구역</span>
+              <span><i class="dot dot-r"></i>일반 구역</span>
+              <span><i class="dot dot-sel"></i>선택됨</span>
               <span><i class="dot dot-sold"></i>매진</span>
             </div>
           </div>
+
           <div id="seat-canvas-container">
-            <div id="stage-badge" class="stage-indicator stage-N">STAGE (공연장)</div>
+            <div class="stage-banner">STAGE</div>
           </div>
         </div>
 
@@ -112,17 +128,18 @@
             <h3>선택 좌석 정보</h3>
             <div class="info-box">
               <div>선택 좌석: <strong id="sel-seat-name">없음</strong></div>
-              <div>좌석 구역: <strong id="sel-seat-tier">-</strong></div>
+              <div>좌석 등급: <strong id="sel-seat-tier">-</strong></div>
               <div>예상 점수: <strong id="sel-seat-score">0</strong> 점</div>
             </div>
             <div id="alert-msg" class="status-alert"></div>
           </div>
+
           <div class="panel-section">
             <div class="pw-input-group">
-              <label for="pw-input">임시비밀번호 8자리 입력</label>
-              <input id="pw-input" type="text" maxlength="8" placeholder="대소문자/숫자/특수문자" autocomplete="off" />
+              <label for="pw-input">개인인증번호 입력</label>
+              <input id="pw-input" type="text" maxlength="7" placeholder="문자로 받은 인증번호 입력" autocomplete="off" />
             </div>
-            <button id="btn-submit-ticket" class="submit-btn">예매 완료</button>
+            <button id="btn-submit-ticket" class="submit-btn">티켓 예매 확정</button>
           </div>
         </div>
       </div>
@@ -133,10 +150,10 @@
   <div id="result-screen" class="screen">
     <div class="result-box">
       <h2 id="result-title">결과</h2>
-      <p id="result-desc">설명</p>
+      <p id="result-desc"></p>
       <p id="result-detail"></p>
       <div class="result-actions">
-        <button id="btn-retry" class="menu-btn center-text">다시 하기</button>
+        <button id="btn-retry" class="menu-btn center-text">다시 도전</button>
         <button id="btn-home" class="menu-btn center-text">메인으로</button>
       </div>
     </div>
@@ -145,8 +162,9 @@
   <script src="js/GamePhase.js"></script>
   <script src="js/TicketBoard3D.js"></script>
   <script src="js/distractors/BaseDistractor.js"></script>
-  <script src="js/distractors/MotorcycleSnatchDistractor.js"></script>
-  <script src="js/distractors/BatteryDrainDistractor.js"></script>
+  <script src="js/distractors/CarCrashDistractor.js"></script>
+  <script src="js/distractors/AlienDistractor.js"></script>
+  <script src="js/distractors/StreetFightDistractor.js"></script>
   <script src="js/distractors/DistractorFactory.js"></script>
   <script src="js/ConcretePhases.js"></script>
   <script src="js/GameManager.js"></script>
